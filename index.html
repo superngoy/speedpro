@@ -554,6 +554,636 @@
 
         // Get user's IP and location info
         async function getUserInfo() {
+            console.log('Starting IP detection...');
+            
+            // Set loading state
+            document.getElementById('userIP').textContent = 'Detecting...';
+            document.getElementById('userLocation').textContent = 'Detecting...';
+            document.getElementById('userISP').textContent = 'Detecting...';
+
+            // Try CORS-friendly services
+            const ipServices = [
+                {
+                    name: 'ipapi.co',
+                    url: 'https://ipapi.co/json/',
+                    parse: (data) => ({
+                        ip: data.ip,
+                        location: `${data.city}, ${data.country_name}`,
+                        isp: data.org || data.asn
+                    })
+                },
+                {
+                    name: 'ipify + ip-api',
+                    url: 'https://api.ipify.org?format=json',
+                    parse: async (data) => {
+                        const ip = data.ip;
+                        try {
+                            // Try to get location info
+                            const locResponse = await fetch(`https://ip-api.com/json/${ip}`);
+                            const locData = await locResponse.json();
+                            return {
+                                ip: ip,
+                                location: locData.status === 'success' ? `${locData.city}, ${locData.country}` : 'Unknown',
+                                isp: locData.status === 'success' ? locData.isp : 'Unknown'
+                            };
+                        } catch {
+                            return { ip: ip, location: 'Unknown', isp: 'Unknown' };
+                        }
+                    }
+                },
+                {
+                    name: 'jsonip',
+                    url: 'https://jsonip.com',
+                    parse: (data) => ({
+                        ip: data.ip,
+                        location: 'Unknown',
+                        isp: 'Unknown'
+                    })
+                }
+            ];
+
+            let success = false;
+
+            // Try each service
+            for (const service of ipServices) {
+                try {
+                    console.log(`Trying ${service.name}...`);
+                    const response = await fetch(service.url, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        }
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    
+                    const data = await response.json();
+                    const parsed = await service.parse(data);
+                    
+                    console.log(`${service.name} success:`, parsed);
+                    
+                    document.getElementById('userIP').textContent = parsed.ip;
+                    document.getElementById('userLocation').textContent = parsed.location;
+                    document.getElementById('userISP').textContent = parsed.isp;
+                    
+                    success = true;
+                    break;
+                    
+                } catch (error) {
+                    console.log(`${service.name} failed:`, error.message);
+                    continue;
+                }
+            }
+
+            // If all services fail, show fallback info
+            if (!success) {
+                console.log('All IP services failed, using fallback');
+                document.getElementById('userIP').textContent = 'Privacy Protected';
+                document.getElementById('userLocation').textContent = 'Location Hidden';
+                document.getElementById('userISP').textContent = 'ISP Not Available';
+            }
+        }
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Update progress ring
+        function updateProgress(progress) {
+            const circle = document.getElementById('progressCircle');
+            const circumference = 2 * Math.PI * 115;
+            const offset = circumference - (progress / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        // Animate speed display
+        function animateSpeed
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00d4ff, #ff0080);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+        }
+
+        .speed-test-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .speedometer {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 40px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #00d4ff 0%, #00ff88 25%, #ffff00 50%, #ff8800 75%, #ff0080 100%);
+            padding: 10px;
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+            100% { box-shadow: 0 0 40px rgba(0, 212, 255, 0.6); }
+        }
+
+        .speedometer-inner {
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .speed-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .speed-unit {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-top: -10px;
+        }
+
+        .test-type {
+            position: absolute;
+            top: 20%;
+            font-size: 1rem;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            width: 250px;
+            height: 250px;
+        }
+
+        .progress-ring-circle {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 4;
+            stroke-linecap: round;
+            cx: 125;
+            cy: 125;
+            r: 115;
+        }
+
+        .progress-ring-progress {
+            fill: none;
+            stroke: #00d4ff;
+            stroke-width: 4;
+            stroke-linecap: round;
+            cx: 125;
+            cy: 125;
+            r: 115;
+            stroke-dasharray: 722.57;
+            stroke-dashoffset: 722.57;
+            transition: stroke-dashoffset 0.5s ease;
+            filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.7));
+        }
+
+        .test-button {
+            background: linear-gradient(45deg, #00d4ff, #ff0080);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        .test-button:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .result-unit {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-left: 5px;
+        }
+
+        .server-info {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .server-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 0.95rem;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .ip-address {
+            color: #00d4ff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .ping-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: blink 1s infinite;
+            justify-self: end;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .status-text {
+            position: absolute;
+            bottom: 15%;
+            font-size: 0.9rem;
+            color: #ffffff;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .testing .status-text {
+            opacity: 1;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00d4ff;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .speed-test-container {
+                padding: 20px 15px;
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .speedometer {
+                width: 220px;
+                height: 220px;
+                margin-bottom: 30px;
+            }
+
+            .progress-ring {
+                width: 180px;
+                height: 180px;
+            }
+
+            .progress-ring-circle,
+            .progress-ring-progress {
+                cx: 90;
+                cy: 90;
+                r: 80;
+            }
+
+            .speed-display {
+                font-size: 2.2rem;
+            }
+
+            .test-type {
+                font-size: 0.85rem;
+                top: 25%;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                margin-top: 20px;
+            }
+
+            .result-card {
+                padding: 15px;
+            }
+
+            .result-value {
+                font-size: 1.4rem;
+            }
+            
+            .server-details {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .server-info {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .ping-indicator {
+                justify-self: center;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .speedometer {
+                width: 200px;
+                height: 200px;
+            }
+
+            .progress-ring {
+                width: 160px;
+                height: 160px;
+            }
+
+            .progress-ring-circle,
+            .progress-ring-progress {
+                cx: 80;
+                cy: 80;
+                r: 70;
+            }
+
+            .speed-display {
+                font-size: 1.8rem;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .result-card {
+                padding: 12px;
+            }
+
+            .test-button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .speed-test-container {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .speedometer {
+                width: 180px;
+                height: 180px;
+            }
+
+            .progress-ring {
+                width: 140px;
+                height: 140px;
+            }
+
+            .progress-ring-circle,
+            .progress-ring-progress {
+                cx: 70;
+                cy: 70;
+                r: 60;
+            }
+
+            .speed-display {
+                font-size: 1.5rem;
+            }
+
+            .container {
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">SpeedTest Pro</div>
+            <div class="subtitle">Test your internet connection speed</div>
+        </div>
+
+        <div class="speed-test-container">
+            <div class="speedometer" id="speedometer">
+                <div class="speedometer-inner">
+                    <svg class="progress-ring">
+                        <circle class="progress-ring-circle"></circle>
+                        <circle class="progress-ring-progress" id="progressCircle"></circle>
+                    </svg>
+                    <div class="test-type" id="testType">Ready</div>
+                    <div class="speed-display" id="speedDisplay">0</div>
+                    <div class="speed-unit">Mbps</div>
+                    <div class="status-text" id="statusText">Initializing test...</div>
+                </div>
+            </div>
+
+            <button class="test-button" id="testButton" onclick="startTest()">
+                Start Test
+            </button>
+
+            <div class="results-grid" id="resultsGrid" style="display: none;">
+                <div class="result-card">
+                    <div class="result-label">Download</div>
+                    <div class="result-value" id="downloadResult">0<span class="result-unit">Mbps</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Upload</div>
+                    <div class="result-value" id="uploadResult">0<span class="result-unit">Mbps</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Ping</div>
+                    <div class="result-value" id="pingResult">0<span class="result-unit">ms</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">Jitter</div>
+                    <div class="result-value" id="jitterResult">0<span class="result-unit">ms</span></div>
+                </div>
+            </div>
+
+            <div class="server-info">
+                <div class="server-details">
+                    <div class="info-group">
+                        <div class="info-label">Your IP</div>
+                        <div class="info-value ip-address" id="userIP">Detecting...</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Location</div>
+                        <div class="info-value" id="userLocation">Detecting...</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">ISP</div>
+                        <div class="info-value" id="userISP">Detecting...</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Server</div>
+                        <div class="info-value">Manila, PH</div>
+                    </div>
+                </div>
+                <div class="ping-indicator"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isTestRunning = false;
+        let currentTest = '';
+        let testResults = {
+            download: 0,
+            upload: 0,
+            ping: 0,
+            jitter: 0
+        };
+
+        // Get user's IP and location info
+        async function getUserInfo() {
             try {
                 // Try multiple IP services for redundancy
                 const ipServices = [
